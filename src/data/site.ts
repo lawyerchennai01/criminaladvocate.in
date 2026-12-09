@@ -5,7 +5,7 @@ export const SITE = {
   name: 'Rajendra Criminal Law Firm',
   tagline: 'Criminal Defence · Madras High Court · Chennai',
   description:
-    'Rajendra Criminal Law Firm is a criminal defence practice in Chennai appearing before the Madras High Court. Informational guides on bail, FIR quashing, NDPS, cyber crime, cheque bounce and more.',
+    'Criminal defence practice in Chennai before the Madras High Court. Legal guides on bail, FIR quashing, NDPS, cyber crime and cheque bounce. General information only.',
   // Single source of truth for every phone / WhatsApp / mail CTA on the site.
   phoneDisplay: '+91 99942 87060',
   phoneTel: '+919994287060',
@@ -24,6 +24,27 @@ export const SITE = {
   hours: ['Mon–Sat: 9.30 am – 7.30 pm', 'Sun: 10.00 am – 1.00 pm', 'By appointment only'],
   logo: '/logo.webp',
 };
+
+const clampText = (value: string, limit: number) => {
+  const text = value.replace(/\s+/g, ' ').trim();
+  if (text.length <= limit) return text;
+  const available = text.slice(0, limit - 1);
+  const boundary = available.lastIndexOf(' ');
+  const clipped = boundary >= limit * 0.65 ? available.slice(0, boundary) : available;
+  return `${clipped.trimEnd()}…`;
+};
+
+/** Keep search titles concise while retaining the full brand name when it fits. */
+export function seoTitle(value: string) {
+  const title = value.replace(/\s+/g, ' ').trim();
+  const branded = /rajendra/i.test(title) ? title : `${title} | ${SITE.name}`;
+  return clampText(branded.length <= 60 ? branded : title, 60);
+}
+
+/** Keep snippets and structured descriptions within a practical search snippet length. */
+export function seoDescription(value: string) {
+  return clampText(value, 160);
+}
 
 export type Category = { slug: string; name: string; path: string; parent: string | null; count: number };
 export const CATEGORIES = categories as Category[];

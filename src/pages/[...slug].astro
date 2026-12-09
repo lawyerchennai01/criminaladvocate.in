@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import tagData from '../data/tags.json';
 const tagHubs: Record<string, string> = tagData.byName;
 const hubFor = (t: string) => tagHubs[t.toLowerCase()];
-import { SITE, CATEGORIES, catUrl, catBySlug } from '../data/site';
+import { SITE, CATEGORIES, catUrl, catBySlug, seoDescription } from '../data/site';
 import { ITEMS, POSTS, NEWS, HUB_PATHS, START_GUIDES, CATEGORY_PINS, slugOf, enrich, categoryChain, itemCats, fmtDate, type Item } from '../data/content';
 
 export function getStaticPaths() {
@@ -58,15 +58,14 @@ if (kind === 'item' && item) {
       '@type': item.type === 'news' ? 'NewsArticle' : 'BlogPosting',
       '@id': url + '#article',
       headline: item.title.slice(0, 110),
-      description,
+      description: seoDescription(description),
       datePublished: item.date,
       dateModified: item.modified || item.date,
       mainEntityOfPage: url,
       inLanguage: 'en-IN',
       wordCount: item.words,
-      author: { '@id': SITE.url + '/#legalservice' },
       publisher: { '@id': SITE.url + '/#legalservice' },
-      image: SITE.url + (item.image?.src ?? SITE.logo),
+      ...(item.image ? { image: SITE.url + item.image.src } : {}),
       ...(item.tags?.length ? { keywords: item.tags.join(', ') } : {}),
       ...(primary && item.type === 'post' ? { articleSection: primary.name } : {}),
     });
@@ -91,7 +90,7 @@ if (kind === 'item' && item) {
   const chain = categoryChain(cat);
   trail = [{ name: 'Home', href: '/' }, { name: 'Legal services', href: '/legal-services/' }, ...chain.map((c, i) => (i === chain.length - 1 ? { name: c.name } : { name: c.name, href: catUrl(c) }))];
   schema.push(breadcrumb(trail.map((t, i) => (i === trail.length - 1 ? { name: t.name } : t))));
-  schema.push({ '@type': 'CollectionPage', '@id': url + '#collection', name: h1, url, isPartOf: { '@id': SITE.url + '/#website' } });
+  schema.push({ '@type': 'CollectionPage', '@id': url + '#collection', name: h1, description: seoDescription(description), url, isPartOf: { '@id': SITE.url + '/#website' } });
 }
 const showCta = kind === 'category' || (item && (item.type !== 'page' || item.path === '/legal-services/'));
 ---

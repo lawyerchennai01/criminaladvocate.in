@@ -16,6 +16,7 @@ export const GET: APIRoute = () => {
     `- Phone: ${SITE.phoneDisplay} · Email: ${SITE.email}`,
     `- Hours: ${SITE.hours.join('; ')}`,
     '- Content on this site is general legal information under Bar Council of India rules. It is not advertising, solicitation or legal advice.',
+    '- Laws and court decisions can change. Check current statutes and judgments, and the publication or update date, before relying on an article.',
     '',
     '## Key pages',
     `- [Legal services](${SITE.url}/legal-services/)`,
@@ -28,7 +29,10 @@ export const GET: APIRoute = () => {
     ...FEATURED.map((c) => `- [${c.name}](${SITE.url}${catUrl(c)})`),
     '',
     '## Recent articles',
-    ...POSTS.slice(0, 25).map((p) => `- [${p.title}](${SITE.url}${p.path}): ${p.description}`),
+    ...[...POSTS]
+      .sort((a, b) => (b.modified || b.date).localeCompare(a.modified || a.date))
+      .slice(0, 25)
+      .map((p) => `- [${p.title}](${SITE.url}${p.path}) (${p.modified || p.date}): ${p.description}`),
     '',
   ];
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

@@ -2,7 +2,7 @@
 // Topic pages for the few old WordPress tag URLs that earn search traffic and list two or more posts.
 // Every other old tag URL is redirected (public/_redirects). Built by scripts/build-tag-map.mjs.
 import Layout from '../../layouts/Layout.astro';
-import { SITE, catBySlug, catUrl } from '../../data/site';
+import { SITE, catBySlug, catUrl, seoDescription } from '../../data/site';
 import { ITEMS, fmtDate } from '../../data/content';
 import tags from '../../data/tags.json';
 
@@ -14,19 +14,20 @@ const { hub } = Astro.props;
 const url = `${SITE.url}/attorneys-chennai/${hub.slug}/`;
 const name = hub.name.charAt(0).toUpperCase() + hub.name.slice(1);
 const posts = hub.posts.map((p: string) => ITEMS.find((i) => i.path === p)).filter(Boolean) as typeof ITEMS;
+const description = `Legal guides on ${name} in Chennai: explore ${posts.length} articles on applicable laws, court procedures and legal rights. General information only; not legal advice.`;
 const catCount = new Map<string, number>();
 posts.forEach((p) => p.cats.forEach((c) => catCount.set(c, (catCount.get(c) ?? 0) + 1)));
 const cats = [...catCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s]) => catBySlug(s)).filter(Boolean) as NonNullable<ReturnType<typeof catBySlug>>[];
 const trail = [{ name: 'Home', href: '/' }, { name: 'Legal services', href: '/legal-services/' }, { name: name }];
 const schema = [
-  { '@type': 'CollectionPage', '@id': url + '#collection', name, url, isPartOf: { '@id': SITE.url + '/#website' }, numberOfItems: posts.length },
+  { '@type': 'CollectionPage', '@id': url + '#collection', name, description: seoDescription(description), url, isPartOf: { '@id': SITE.url + '/#website' }, numberOfItems: posts.length },
   { '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, ...(t.href ? { item: SITE.url + t.href } : {}) })) },
 ];
 ---
 
 <Layout
   title={`${name}: Articles and Legal Guides in Chennai`}
-  description={`${posts.length} articles on ${name} from Rajendra Criminal Law Firm, Chennai. General legal information, not legal advice.`}
+  description={description}
   canonical={url}
   schema={schema}
 >
