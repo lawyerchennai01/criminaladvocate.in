@@ -29,7 +29,24 @@ const {
 const path = Astro.url.pathname;
 const canonicalUrl = canonical ?? SITE.url + path;
 const ogImage = SITE.url + (image ?? SITE.logo);
-const fullTitle = title.toLowerCase().includes('rajendra') ? title : `${title} | ${SITE.name}`;
+// Search results show about 60 characters of a title. Keep the brand only when it fits, otherwise trim the
+// page title at a word boundary so the part that matters is not cut off by the search engine.
+const MAX_TITLE = 60;
+const brandTail = new RegExp(`\\s*[|–—-]\\s*${SITE.name}.*$`, 'i');
+function searchTitle(t: string) {
+  if (path === '/') return t; // hand-written home title
+  const core = t.replace(brandTail, '').trim();
+  const withBrand = `${core} | ${SITE.name}`;
+  if (withBrand.length <= MAX_TITLE) return withBrand;
+  if (core.length <= MAX_TITLE) return core;
+  // prefer ending at the topic before a colon or dash when that leaves a meaningful title
+  const head = core.slice(0, MAX_TITLE + 1).match(/^(.{36,}?)\s*(?::|\s[–—-]\s)/);
+  if (head) return head[1];
+  const cut = core.slice(0, MAX_TITLE + 1).replace(/\s+\S*$/, '').replace(/[\s:;,\-–—|&(]+$/, '');
+  return cut.replace(/\s+(and|or|for|of|in|the|a|an|to|with|vs|under|on|by)$/i, '');
+}
+const fullTitle = searchTitle(title);
+const socialTitle = title.replace(brandTail, '').trim();
 const graph = [legalServiceSchema(), websiteSchema(), ...schema];
 const nav = [
   { href: '/', label: 'Home' },
@@ -55,17 +72,18 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <meta name="theme-color" content="#0b1f3a" />
     <link rel="icon" type="image/webp" href="/favicon.webp" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable site summary" />
+    <link rel="alternate" type="application/rss+xml" href="/feed.xml" title={`${SITE.name} articles`} />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:type" content={ogType} />
-    <meta property="og:title" content={fullTitle} />
+    <meta property="og:title" content={socialTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImage} />
     {published && <meta property="article:published_time" content={published} />}
     {modified && <meta property="article:modified_time" content={modified} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:title" content={socialTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="geo.region" content="IN-TN" />
