@@ -23,6 +23,10 @@
 /human-rights /attorneys-lawyers-chennai/civil-and-human-rights/ 301
 /white-collar-crime /attorneys-lawyers-chennai/economic-offences/ 301
 
+# WordPress RSS feed
+/feed /feed.xml 301
+/feed/ /feed.xml 301
+
 # Old file locations and slugs
 /wp-content/uploads/2025/11/Sample-Bail-Application-Template.pdf /files/2025-11-Sample-Bail-Application-Template.pdf 301
 /wp-content/uploads/2025/05/Steps-to-File-Complaints-Against-TNEB-Officers.pdf /files/2025-05-Steps-to-File-Complaints-Against-TNEB-Officers.pdf 301
