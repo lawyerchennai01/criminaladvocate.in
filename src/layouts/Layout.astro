@@ -40,7 +40,7 @@ function searchTitle(t: string) {
   if (withBrand.length <= MAX_TITLE) return withBrand;
   if (core.length <= MAX_TITLE) return core;
   // prefer ending at the topic before a colon or dash when that leaves a meaningful title
-  const head = core.slice(0, MAX_TITLE + 1).match(/^(.{25,}?)\s*(?::|\s[–—-]\s)/);
+  const head = core.slice(0, MAX_TITLE + 1).match(/^(.{36,}?)\s*(?::|\s[–—-]\s)/);
   if (head) return head[1];
   const cut = core.slice(0, MAX_TITLE + 1).replace(/\s+\S*$/, '').replace(/[\s:;,\-–—|&(]+$/, '');
   return cut.replace(/\s+(and|or|for|of|in|the|a|an|to|with|vs|under|on|by)$/i, '');
